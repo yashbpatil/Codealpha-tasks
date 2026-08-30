@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Login • MiniSocial</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h1>🌐 MiniSocial</h1>
+      <p class="subtitle">Login to your account</p>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" required placeholder="••••••••" minlength="6" />
+        </div>
+        <p class="error-text" id="errorMsg"></p>
+        <button type="submit" class="btn" id="submitBtn">Login</button>
+      </form>
+
+      <p class="auth-switch">Don't have an account? <a href="/register.html">Sign up</a></p>
+      <p class="auth-switch text-muted" style="margin-top:10px;">
+        Demo: alice@example.com / password123
+      </p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    // If already logged in, go straight to feed
+    if (getToken()) window.location.href = '/feed.html';
+
+    const form = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Logging in...';
+
+      try {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+
+        const data = await apiRequest('/auth/login', {
+          method: 'POST',
+          body: { email, password },
+        });
+
+        setToken(data.token);
+        setCurrentUser(data.user);
+        window.location.href = '/feed.html';
+      } catch (err) {
+        errorMsg.textContent = err.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Login';
+      }
+    });
+  </script>
+</body>
+</html>

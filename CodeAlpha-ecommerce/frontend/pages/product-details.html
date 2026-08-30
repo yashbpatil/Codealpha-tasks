@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details - ShopEasy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">🛒 ShopEasy</a>
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Products</a></li>
+        <li><a href="/cart">Cart <span class="cart-badge">0</span></a></li>
+        <li id="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="product-detail">
+      <div class="empty-state"><p>Loading...</p></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>ShopEasy &copy; 2024 — Student Portfolio Project</p>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const pathParts = window.location.pathname.split('/');
+      const productId = pathParts[pathParts.length - 1];
+      const container = document.getElementById('product-detail');
+
+      try {
+        const data = await api(`/products/${productId}`);
+        const p = data.product;
+
+        container.innerHTML = `
+          <div class="product-detail">
+            <div>
+              <img src="${p.image}" alt="${p.name}" class="detail-img" onerror="this.src='https://via.placeholder.com/400x400?text=Product'">
+            </div>
+            <div class="detail-info">
+              <span class="product-category">${p.category}</span>
+              <h1>${p.name}</h1>
+              <div class="detail-price">${formatPrice(p.price)}</div>
+              <p class="product-stock">${p.stock > 0 ? `In stock (${p.stock} available)` : 'Out of stock'}</p>
+              <p class="detail-desc">${p.description}</p>
+              <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+                <div class="qty-control">
+                  <button type="button" id="qty-minus">−</button>
+                  <span id="qty-val">1</span>
+                  <button type="button" id="qty-plus">+</button>
+                </div>
+                <button class="btn btn-primary" id="add-cart-btn" ${p.stock <= 0 ? 'disabled' : ''}>
+                  Add to Cart
+                </button>
+                <a href="/" class="btn btn-outline">Back to Products</a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        let qty = 1;
+        const qtyVal = document.getElementById('qty-val');
+        document.getElementById('qty-minus').addEventListener('click', () => {
+          if (qty > 1) { qty--; qtyVal.textContent = qty; }
+        });
+        document.getElementById('qty-plus').addEventListener('click', () => {
+          if (qty < p.stock) { qty++; qtyVal.textContent = qty; }
+        });
+        document.getElementById('add-cart-btn').addEventListener('click', () => {
+          if (!isLoggedIn()) {
+            showToast('Please login first', 'error');
+            setTimeout(() => window.location.href = '/login', 1200);
+            return;
+          }
+          addToCart(p, qty);
+        });
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state"><h3>Product not found</h3><p>${err.message}</p><a href="/" class="btn btn-primary" style="margin-top:1rem;">Back to Home</a></div>`;
+      }
+    });
+  </script>
+</body>
+</html>

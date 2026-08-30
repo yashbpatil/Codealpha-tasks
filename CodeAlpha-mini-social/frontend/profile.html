@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile • MiniSocial</title>
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="navbar" id="navbar"></div>
+
+    <div class="container">
+      <div class="card" id="profileCard">
+        <div class="spinner" id="profileSpinner"></div>
+      </div>
+
+      <div id="editProfileCard" class="card hidden">
+        <h3 style="margin-top:0;">Edit Profile</h3>
+        <form id="editProfileForm">
+          <div class="form-group">
+            <label>Profile picture</label>
+            <input type="file" id="editProfileImage" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label for="editName">Name</label>
+            <input type="text" id="editName" required maxlength="50" />
+          </div>
+          <div class="form-group">
+            <label for="editBio">Bio</label>
+            <textarea id="editBio" maxlength="160"></textarea>
+          </div>
+          <p class="error-text" id="editProfileError"></p>
+          <div class="flex" style="gap:8px;">
+            <button type="submit" class="btn">Save Changes</button>
+            <button type="button" class="btn btn-outline" id="cancelEditProfile">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <h3>Posts</h3>
+      <div id="postsList"></div>
+      <div class="empty-state hidden" id="emptyState">No posts yet.</div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/posts.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

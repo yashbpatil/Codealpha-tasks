@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopEasy - E-commerce Store</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">🛒 ShopEasy</a>
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Products</a></li>
+        <li><a href="/cart">Cart <span class="cart-badge">0</span></a></li>
+        <li id="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Welcome to ShopEasy</h1>
+    <p>Find the best products at great prices</p>
+  </section>
+
+  <div class="container">
+    <div class="filters">
+      <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search products...">
+      </div>
+      <select id="category-filter" class="category-select">
+        <option value="All">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Books">Books</option>
+        <option value="Home">Home</option>
+        <option value="Sports">Sports</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div id="products-container" class="products-grid">
+      <div class="empty-state"><p>Loading products...</p></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>ShopEasy &copy; 2024 — Student Portfolio Project</p>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/products.js"></script>
+</body>
+</html>

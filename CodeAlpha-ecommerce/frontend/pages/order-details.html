@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details - ShopEasy</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="logo">🛒 ShopEasy</a>
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+      <ul class="nav-links">
+        <li><a href="/">Products</a></li>
+        <li><a href="/cart">Cart <span class="cart-badge">0</span></a></li>
+        <li id="auth-links"></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">Order Details</h1>
+    <div id="order-detail">
+      <div class="empty-state"><p>Loading...</p></div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!isLoggedIn()) {
+        window.location.href = '/login';
+        return;
+      }
+
+      const pathParts = window.location.pathname.split('/');
+      const orderId = pathParts[pathParts.length - 1];
+      const container = document.getElementById('order-detail');
+
+      try {
+        const data = await api(`/orders/${orderId}`);
+        const order = data.order;
+
+        container.innerHTML = `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <span class="order-id">Order #${order._id.slice(-8).toUpperCase()}</span>
+                <span style="color:var(--text-muted);font-size:0.85rem;margin-left:0.75rem;">
+                  ${formatDate(order.createdAt)}
+                </span>
+              </div>
+              <span class="status-badge status-${order.status}">${order.status}</span>
+            </div>
+
+            <h3 style="margin:1.25rem 0 0.75rem;">Items</h3>
+            <table class="cart-table" style="margin-bottom:1.5rem;">
+              <thead>
+                <tr><th>Product</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr>
+              </thead>
+              <tbody>
+                ${order.items.map(item => `
+                  <tr>
+                    <td>${item.name}</td>
+                    <td>${item.quantity}</td>
+                    <td>${formatPrice(item.price)}</td>
+                    <td>${formatPrice(item.price * item.quantity)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <h3 style="margin-bottom:0.75rem;">Shipping Address</h3>
+            <p style="color:var(--text-muted);line-height:1.7;">
+              ${order.shippingAddress.fullName}<br>
+              ${order.shippingAddress.address}<br>
+              ${order.shippingAddress.city} - ${order.shippingAddress.postalCode}<br>
+              Phone: ${order.shippingAddress.phone}
+            </p>
+
+            <div class="cart-summary" style="margin-top:1.5rem;">
+              <div class="summary-row summary-total">
+                <span>Total Paid</span>
+                <span>${formatPrice(order.totalPrice)}</span>
+              </div>
+            </div>
+
+            <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+              <a href="/orders" class="btn btn-outline">Back to Orders</a>
+              <a href="/" class="btn btn-primary">Continue Shopping</a>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `<div class="empty-state"><h3>Order not found</h3><p>${err.message}</p></div>`;
+      }
+    });
+  </script>
+</body>
+</html>
